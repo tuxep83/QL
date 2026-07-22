@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Về Quốc Long</title>
+    <!-- CSS Stylings -->
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #fef9e7; /* Màu vàng nhạt chủ đạo */
+            color: #4a3f35;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(212, 175, 55, 0.2);
+            border: 2px solid #f9e79f;
+            width: 100%;
+            max-width: 600px;
+            padding: 25px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #d4ac0d;
+            margin-bottom: 20px;
+        }
+
+        /* Screen 1: Nhập tên */
+        .input-group {
+            margin: 20px 0;
+        }
+
+        input[type="text"] {
+            width: 80%;
+            padding: 12px;
+            border: 2px solid #f7dc6f;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+            text-align: center;
+        }
+
+        input[type="text"]:focus {
+            border-color: #d4ac0d;
+        }
+
+        button.btn-primary {
+            background-color: #f1c40f;
+            color: #fff;
+            font-weight: bold;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 10px;
+        }
+
+        button.btn-primary:hover {
+            background-color: #d4ac0d;
+        }
+
+        /* Screen 2: Game Quiz */
+        .question-box {
+            background-color: #fef5d1;
+            border: 2px dashed #f1c40f;
+            border-radius: 12px;
+            padding: 25px;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 25px;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .answers-grid {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap; /* Tự động xuống dòng nếu màn hình điện thoại nhỏ */
+        }
+
+        .answer-btn {
+            flex: 1;
+            min-width: 140px;
+            background-color: #fff9e6;
+            border: 2px solid #f7dc6f;
+            color: #5d4037;
+            padding: 15px 20px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .answer-btn:hover {
+            background-color: #f1c40f;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Screen 3: Bảng xếp hạng */
+        .leaderboard {
+            margin-top: 20px;
+            text-align: left;
+            background: #fffdf5;
+            border: 1px solid #f9e79f;
+            border-radius: 10px;
+            padding: 15px;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 12px;
+            border-bottom: 1px solid #fef5d1;
+            font-size: 15px;
+        }
+
+        .leaderboard-item:last-child {
+            border-bottom: none;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- 1. Màn hình nhập tên -->
+        <div id="start-screen">
+            <h1>Đố Vui Về Quốc Long 🌟</h1>
+            <p>Nhập tên của bạn để bắt đầu thử thách nhé!</p>
+            <div class="input-group">
+                <input type="text" id="username" placeholder="Tên của bạn..." />
+            </div>
+            <button class="btn-primary" onclick="startGame()">Vào Thi Ngay</button>
+        </div>
+
+        <!-- 2. Màn hình câu hỏi -->
+        <div id="quiz-screen" class="hidden">
+            <p style="font-size: 14px; color: #888; margin-bottom: 10px;" id="progress">Câu 1/5</p>
+            <!-- Ô lớn chứa câu hỏi -->
+            <div class="question-box" id="question-text">
+                Câu hỏi sẽ xuất hiện ở đây...
+            </div>
+            <!-- Các ô trả lời đứng ngang nhau -->
+            <div class="answers-grid" id="answers-container">
+                <!-- Javascript sẽ tự chèn các nút đáp án vào đây -->
+            </div>
+        </div>
+
+        <!-- 3. Màn hình kết quả & Bảng xếp hạng -->
+        <div id="result-screen" class="hidden">
+            <h1>Kết Quả 🏆</h1>
+            <p style="font-size: 18px; margin: 15px 0;">
+                Bạn <strong id="player-name"></strong> đạt được: 
+                <span id="score-text" style="color: #d4ac0d; font-size: 24px; font-weight: bold;">0</span>/5 điểm!
+            </p>
+
+            <h3 style="margin-top: 25px; color: #b7950b;">Bảng Xếp Hạng Tất Cả Người Chơi</h3>
+            <div class="leaderboard" id="leaderboard-list">
+                <div style="text-align: center; color: #888;">Đang tải bảng xếp hạng...</div>
+            </div>
+
+            <button class="btn-primary" onclick="location.reload()">Chơi Lại</button>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs (Cơ sở dữ liệu kết nối nhiều thiết bị) -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <script>
+        // --- 1. DỮ LIỆU CÂU HỎI & ĐÁP ÁN ---
+        const quizData = [
+            {
+                question: "Câu 1: Quốc Long có đẹp trai không?",
+                answers: [
+                    { text: "A. Có", isCorrect: true },
+                    { text: "B. Rất đẹp trai", isCorrect: true } // Cả A và B đều đúng
+                ]
+            },
+            {
+                question: "Câu 2: Quốc Long ghéc con gì nhất?",
+                answers: [
+                    { text: "A. Chuột", isCorrect: false },
+                    { text: "B. Ko sợ gì hết", isCorrect: true } // Đáp án đúng: B
+                ]
+            },
+            {
+                question: "Câu 3: Quốc Long họ tên là gì ngày tháng năm sinh?",
+                answers: [
+                    { text: "A. Lâm Nguyễn Quốc Long 11/7/2012", isCorrect: false },
+                    { text: "B. Lâm Nguyễn Quốc Long 7/11/2012", isCorrect: true } // Đáp án đúng: B
+                ]
+            },
+            {
+                question: "Câu 4: Quốc Long có mups không?",
+                answers: [
+                    { text: "A. Cực kì", isCorrect: true },
+                    { text: "B. Có nha", isCorrect: true } // Cả A và B đều đúng
+                ]
+            },
+            {
+                question: "Câu 5: Quốc Long sẽ trở thành...",
+                answers: [
+                    { text: "A. Tỉ Phú", isCorrect: true }, // Đáp án đúng: A
+                    { text: "B. Đỗ nghèo khỉ", isCorrect: false }
+                ]
+            }
+        ];
+
+        // --- 2. CẤU HÌNH FIREBASE REALTIME DATABASE ---
+        // Cấu hình Demo công khai kết nối dữ liệu chung giữa các máy
+        const firebaseConfig = {
+            databaseURL: "https://quiz-quoc-long-default-rtdb.asia-southeast1.firebasedatabase.app/"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        // --- 3. BIẾN TRẠNG THÁI ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let userName = "";
+
+        // --- 4. CÁC HÀM XỬ LÝ GAME ---
+
+        // Thuật toán xáo trộn mảng (Fisher-Yates Shuffle)
+        function shuffle(array) {
+            let currentIndex = array.length, randomIndex;
+            let shuffledArray = [...array];
+            while (currentIndex != 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [shuffledArray[currentIndex], shuffledArray[randomIndex]] = [shuffledArray[randomIndex], shuffledArray[currentIndex]];
+            }
+            return shuffledArray;
+        }
+
+        // Bắt đầu chơi
+        function startGame() {
+            const input = document.getElementById('username');
+            if (!input.value.trim()) {
+                alert("Bạn phải nhập tên trước khi bắt đầu nhé!");
+                return;
+            }
+            userName = input.value.trim();
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            showQuestion();
+        }
+
+        // Hiển thị câu hỏi & xáo trộn đáp án
+        function showQuestion() {
+            const q = quizData[currentQuestionIndex];
+            document.getElementById('progress').innerText = `Câu ${currentQuestionIndex + 1}/${quizData.length}`;
+            document.getElementById('question-text').innerText = q.question;
+
+            const answersContainer = document.getElementById('answers-container');
+            answersContainer.innerHTML = '';
+
+            // Xáo trộn đáp án trước khi render
+            const shuffledAnswers = shuffle(q.answers);
+
+            shuffledAnswers.forEach(ans => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn';
+                btn.innerText = ans.text;
+                btn.onclick = () => selectAnswer(ans.isCorrect);
+                answersContainer.appendChild(btn);
+            });
+        }
+
+        // Khi người dùng chọn đáp án
+        function selectAnswer(isCorrect) {
+            if (isCorrect) {
+                score++;
+            }
+
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                showQuestion();
+            } else {
+                endGame();
+            }
+        }
+
+        // Kết thúc game & lưu kết quả
+        function endGame() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+
+            document.getElementById('player-name').innerText = userName;
+            document.getElementById('score-text').innerText = score;
+
+            // Lưu điểm lên Firebase (Để các máy khác cùng thấy)
+            saveScoreOnline(userName, score);
+            // Lắng nghe và cập nhật bảng xếp hạng
+            loadLeaderboard();
+        }
+
+        // Lưu dữ liệu điểm lên Online
+        function saveScoreOnline(name, points) {
+            database.ref('scores').push({
+                name: name,
+                score: points,
+                timestamp: Date.now()
+            });
+        }
+
+        // Tải bảng xếp hạng từ Online về
+        function loadLeaderboard() {
+            database.ref('scores').orderByChild('score').limitToLast(10).on('value', (snapshot) => {
+                const listContainer = document.getElementById('leaderboard-list');
+                listContainer.innerHTML = '';
+
+                let data = [];
+                snapshot.forEach(child => {
+                    data.push(child.val());
+                });
+
+                // Sắp xếp điểm cao lên đầu
+                data.sort((a, b) => b.score - a.score);
+
+                if (data.length === 0) {
+                    listContainer.innerHTML = '<div style="text-align:center;">Chưa có lượt chơi nào!</div>';
+                    return;
+                }
+
+                data.forEach((item, index) => {
+                    const row = document.createElement('div');
+                    row.className = 'leaderboard-item';
+                    row.innerHTML = `
+                        <span><strong>#${index + 1}</strong> ${escapeHtml(item.name)}</span>
+                        <span><strong>${item.score}/5</strong> điểm</span>
+                    `;
+                    listContainer.appendChild(row);
+                });
+            });
+        }
+
+        // Hàm chống lỗi HTML Injection khi hiển thị tên
+        function escapeHtml(text) {
+            return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+    </script>
+</body>
+</html>
